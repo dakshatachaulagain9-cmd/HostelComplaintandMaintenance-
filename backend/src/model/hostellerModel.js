@@ -1,0 +1,41 @@
+import pool from "../config/db.js";
+
+export async function createHostellersTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS hosteller (
+      hosteller_id SERIAL PRIMARY KEY,
+      name VARCHAR(50) NOT NULL,
+      email VARCHAR(50) UNIQUE NOT NULL,
+      phone CHAR(10),
+      password_hash TEXT NOT NULL
+    )
+  `);
+}
+
+const PUBLIC_COLUMNS = "hosteller_id, name, email, phone";
+
+export async function findByEmail(email) {
+  const result = await pool.query(
+    "SELECT * FROM hosteller WHERE email = $1",
+    [email],
+  );
+  return result.rows[0];
+}
+
+export async function findById(id) {
+  const result = await pool.query(
+    `SELECT ${PUBLIC_COLUMNS} FROM hosteller WHERE hosteller_id = $1`,
+    [id],
+  );
+  return result.rows[0];
+}
+
+export async function createHosteller(name, email, phone, passwordHash) {
+  const result = await pool.query(
+    `INSERT INTO hosteller (name, email, phone, password_hash)
+     VALUES ($1, $2, $3, $4)
+     RETURNING ${PUBLIC_COLUMNS}`,
+    [name, email, phone, passwordHash],
+  );
+  return result.rows[0];
+}
