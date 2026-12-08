@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
-import Button from "../components/ui/Button";
+import Button from "../components/ui/button";
 const terms = [
   {
     title: "1. Accepting these terms",

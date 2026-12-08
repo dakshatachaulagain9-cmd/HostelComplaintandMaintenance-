@@ -10,7 +10,7 @@ export default function CallToAction() {
             Ready to get started?
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-brand-100">
-            Create your free account and see your campus in one place.
+            Create your free account and see your Resolva in one place.
           </p>
           <div className="mt-8 flex justify-center">
             <Button as="a" href="#" variant="light">
