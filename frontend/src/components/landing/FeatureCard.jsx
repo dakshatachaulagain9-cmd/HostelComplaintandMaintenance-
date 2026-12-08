@@ -12,4 +12,4 @@ bg-brand-100 font-bold text-brand-700"
       <p className="mt-2 text-slate-600">{description}</p>
     </Card>
   );
-}
+}  
