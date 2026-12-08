@@ -5,6 +5,8 @@ import Button from "../ui/button";
 
 const links = [
     { label: "Home", to: "/" },
+    { label: "Features", to: "/features" },
+    { label: "Contact", to: "/contact" },
     { label: "Terms and Conditions", to: "/terms" },
 ];
 export default function Navbar() {
