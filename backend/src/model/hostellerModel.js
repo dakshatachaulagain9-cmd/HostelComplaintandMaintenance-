@@ -7,12 +7,24 @@ export async function createHostellersTable() {
       name VARCHAR(50) NOT NULL,
       email VARCHAR(50) UNIQUE NOT NULL,
       phone CHAR(10),
-      password_hash TEXT NOT NULL
+      password_hash TEXT NOT NULL,
+      role VARCHAR(20) NOT NULL DEFAULT 'hosteller',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
+  `);
+
+  await pool.query(`
+    ALTER TABLE hosteller
+    ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'hosteller'
+  `);
+
+  await pool.query(`
+    ALTER TABLE hosteller
+    ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
   `);
 }
 
-const PUBLIC_COLUMNS = "hosteller_id, name, email, phone";
+const PUBLIC_COLUMNS = "hosteller_id, name, email, phone, role, created_at";
 
 export async function findByEmail(email) {
   const result = await pool.query(

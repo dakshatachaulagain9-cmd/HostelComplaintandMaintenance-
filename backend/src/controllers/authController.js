@@ -38,11 +38,13 @@ export async function login(req, res) {
   res.cookie(COOKIE_NAME, token, cookieOptions);
   res.json({
     message: "Logged in successfully",
-    hosteller: {
+    user: {
       hosteller_id: hosteller.hosteller_id,
       name: hosteller.name,
       email: hosteller.email,
       phone: hosteller.phone,
+      role: hosteller.role,
+      created_at: hosteller.created_at,
     },
   });
 }
