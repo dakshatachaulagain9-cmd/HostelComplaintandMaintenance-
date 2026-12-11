@@ -1,5 +1,5 @@
 import Container from "../layout/Container";
-import Button from "../ui/button";
+import Button from "../ui/Button";
 import { Link } from "react-router-dom";
 export default function Hero() {
   return (

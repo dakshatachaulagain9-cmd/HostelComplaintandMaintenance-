@@ -1,5 +1,5 @@
 import Container from "../layout/Container";
-import Button from "../ui/button";
+import Button from "../ui/Button";
 
 export default function CallToAction() {
   return (
