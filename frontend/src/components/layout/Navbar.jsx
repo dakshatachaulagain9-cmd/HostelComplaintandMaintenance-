@@ -3,33 +3,23 @@ import { Link, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Button from "../ui/Button";
 import { useAuth } from "../../hooks/useAuth";
-
 const links = [
-  { label: "Home", to: "/" },
-
-  { label: "Dashboard", to: "/dashboard" },
-
-  { label: "Contact", to: "/contact" },
-
-  { label: "Terms and Conditions", to: "/terms" },
+  { label: "Features", href: "/#features" },
+  { label: "How it works", href: "/#how" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-
   const { user, logout } = useAuth();
-
   const navigate = useNavigate();
-
   function closeMenu() {
     setOpen(false);
   }
 
   async function handleLogout() {
     await logout();
-
     closeMenu();
-
     navigate("/");
   }
 
@@ -45,13 +35,13 @@ backdrop-blur"
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
           {links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
+            <a
+              key={link.href}
+              href={link.href}
               className="text-slate-600 hover:text-brand-700"
             >
               {link.label}
-            </Link>
+            </a>
           ))}
         </nav>
 
@@ -59,6 +49,14 @@ backdrop-blur"
           {user ? (
             <>
               <span className="text-sm text-slate-600">Hi, {user.name}</span>
+
+              <Button as={Link} to="/dashboard" variant="ghost">
+                Dashboard
+              </Button>
+
+              <Button as={Link} to="/complaints" variant="ghost">
+                Complaints
+              </Button>
 
               <Button variant="outline" onClick={handleLogout}>
                 Log out
@@ -93,16 +91,16 @@ hover:bg-slate-100 md:hidden"
         <div className="border-t border-slate-200 bg-white md:hidden">
           <Container className="flex flex-col gap-1 py-3">
             {links.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
+              <a
+                key={link.href}
+                href={link.href}
                 onClick={closeMenu}
                 className="rounded-lg px-3 py-3 text-base text-slate-700
 
 hover:bg-slate-100"
               >
                 {link.label}
-              </Link>
+              </a>
             ))}
 
             <div className="mt-2 flex flex-col gap-2">
@@ -112,6 +110,22 @@ hover:bg-slate-100"
                     Signed in as {user.name}
                   </p>
 
+                  <Button
+                    as={Link}
+                    to="/dashboard"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Dashboard
+                  </Button>
+                  <Button
+                    as={Link}
+                    to="/complaints"
+                    variant="outline"
+                    onClick={closeMenu}
+                  >
+                    Complaints
+                  </Button>
                   <Button onClick={handleLogout}>Log out</Button>
                 </>
               ) : (

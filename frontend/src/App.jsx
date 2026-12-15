@@ -10,7 +10,7 @@ import { useEffect } from "react";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import GuestRoute from "./routes/GuestRoute.jsx";
-
+import Complaints from "./pages/Complaints.jsx";
 
 export default function App() {
   useEffect(() => {
@@ -31,6 +31,7 @@ export default function App() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/complaint" element={<Complaints />} />
         </Route>
         
         <Route path="*" element={<NotFound />} />
