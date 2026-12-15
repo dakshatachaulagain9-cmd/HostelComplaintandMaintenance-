@@ -14,6 +14,8 @@ import TermsAndCondition from "./pages/TermsAndCondition.jsx";
 import Forbidden from "./pages/Forbidden.jsx";
 import RoleRoute from "./routes/RoleRoute.jsx";
 import AdminComplaints from "./pages/AdminComplaints.jsx";
+import AdminLayout from "./components/layout/AdminLayout.jsx";
+import AdminDashboard from "./pages/AdminDashboard.jsx";
 export default function App() {
   useEffect(() => {
     api("/health").then(console.log).catch(console.error);
@@ -35,12 +37,18 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/complaints" element={<Complaints />} />
-          <Route element={<RoleRoute roles={["admin"]} />}>
-            <Route path="/admin/complaints" element={<AdminComplaints />} />
-          </Route>
         </Route>
 
         <Route path="*" element={<NotFound />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<RoleRoute roles={["admin"]} />}>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/complaints" element={<AdminComplaints />} />
+          </Route>
+        </Route>
       </Route>
     </Routes>
   );
