@@ -9,14 +9,35 @@ function parseId(value) {
   }
   return id;
 }
+async function getAllowedComplaint(req) {
+  const complaint = await Complaint.findById(parseId(req.params.id));
+  if (!complaint) {
+    throw new AppError("Complaint not found", 404);
+  }
+  if (req.user.role !== "admin") {
+    if (complaint.hosteller_id !== req.user.hosteller_id) {
+      throw new AppError("Complaint not found", 404);
+    }
+    if (complaint.status !== "pending") {
+      throw new AppError("Only pending complaints can be changed", 403);
+    }
+  }
+  return complaint;
+}
 export async function getComplaints(req, res) {
   const { status, search } = req.query;
-  const complaints = await Complaint.findAll({ status, search });
+  const hostellerId =
+    req.user.role === "admin" ? undefined : req.user.hosteller_id;
+  const complaints = await Complaint.findAll({ status, search, hostellerId });
   res.json(complaints);
 }
 export async function getComplaintById(req, res) {
   const complaint = await Complaint.findById(parseId(req.params.id));
-  if (!complaint) {
+  if (
+    !complaint ||
+    (req.user.role !== "admin" &&
+      complaint.hosteller_id !== req.user.hosteller_id)
+  ) {
     throw new AppError("Complaint not found", 404);
   }
   res.json(complaint);
@@ -40,6 +61,7 @@ export async function updateComplaint(req, res) {
   if (error) {
     throw new AppError(error, 400);
   }
+  await getAllowedComplaint(req);
   const complaint = await Complaint.update(
     id,
     req.body.title.trim(),
@@ -64,6 +86,7 @@ export async function updateComplaintStatus(req, res) {
   res.json(complaint);
 }
 export async function deleteComplaint(req, res) {
+  await getAllowedComplaint(req);
   const complaint = await Complaint.remove(parseId(req.params.id));
   if (!complaint) {
     throw new AppError("Complaint not found", 404);
