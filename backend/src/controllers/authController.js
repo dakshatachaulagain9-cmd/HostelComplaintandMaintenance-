@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
 import { validateRegister, validateLogin } from "../utils/validator.js";
 import {signToken,COOKIE_NAME, cookieOptions,clearCookieOptions,} from "../utils/token.js";
-import { createHosteller, findByEmail,findById,} from "../model/hostellerModel.js";
+import { createHosteller, findByEmail,} from "../model/hostellerModel.js";
 
 export async function register(req, res) {
   const error = validateRegister(req.body);
@@ -48,12 +48,9 @@ export async function login(req, res) {
     },
   });
 }
- export async function me(req, res) {
-  const user = await findById(req.userId);
-  if (!user) {
-    throw new AppError("User no longer exists", 401);
-  }
-  res.json({ user });
+ export function me(req, res) {
+
+  res.json({ user: req.user });
 }
 
 export function logout(req, res) {
