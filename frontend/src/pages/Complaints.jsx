@@ -6,6 +6,7 @@ import Input from "../components/ui/Input";
 import ComplaintCard from "../components/complaints/ComplaintCard";
 import ComplaintForm from "../components/complaints/ComplaintForm";
 import { useDebounce } from "../hooks/useDebounce";
+import { useAuth } from "../hooks/useAuth";
 import {
   createComplaint,
   deleteComplaint,
@@ -13,6 +14,7 @@ import {
   updateComplaint,
 } from "../api/complaint";
 export default function Complaints() {
+  const { isAdmin } = useAuth();
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -46,7 +48,7 @@ export default function Complaints() {
     const created = await createComplaint(data);
     setComplaints([...complaints, created]);
     setEditing(null);
-    setNotice("Complaint added");
+    setNotice("Complaint submitted");
   }
   async function handleUpdate(data) {
     const updated = await updateComplaint(editing.complaint_id, data);
@@ -83,9 +85,11 @@ sm:justify-between"
           </h1>
           <p className="mt-1 text-slate-600">{complaints.length} shown</p>
         </div>
-        <Button className="w-full sm:w-auto" onClick={() => openForm()}>
-          Add complaint
-        </Button>
+        {!isAdmin && (
+          <Button className="w-full sm:w-auto" onClick={() => openForm()}>
+            New complaint
+          </Button>
+        )}
       </div>
       <div className="mt-6 flex flex-col gap-4">
         <Alert type="success">{notice}</Alert>
@@ -94,8 +98,8 @@ sm:justify-between"
           <ComplaintForm
             key={editing.complaint_id ?? "new"}
             initial={isEditingExisting ? editing : null}
-            title={isEditingExisting ? "Edit complaint" : "Add a complaint"}
-            submitLabel={isEditingExisting ? "Save changes" : "Add complaint"}
+            title={isEditingExisting ? "Edit complaint" : "Submit a complaint"}
+            submitLabel={isEditingExisting ? "Save changes" : "Submit complaint"}
             onSubmit={isEditingExisting ? handleUpdate : handleCreate}
             onCancel={() => setEditing(null)}
           />
@@ -119,6 +123,7 @@ sm:justify-between"
             <ComplaintCard
               key={complaint.complaint_id}
               complaint={complaint}
+              canManage={isAdmin}
               onEdit={openForm}
               onDelete={handleDelete}
             />
