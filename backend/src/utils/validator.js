@@ -34,3 +34,24 @@ export function validateLogin(body) {
   }
   return null;
 }
+
+export function validateComplaint(body) {
+  const { title, category, description } = body ?? {};
+  if (
+    typeof title !== "string" ||
+    typeof category !== "string" ||
+    typeof description !== "string"
+  ) {
+    return "Title, category and description must be text";
+  }
+  if (title.trim().length < 3) {
+    return "Title must be at least 3 characters";
+  }
+  if (category.trim().length < 2) {
+    return "Category must be at least 2 characters";
+  }
+  if (description.trim().length < 10) {
+    return "Description must be at least 10 characters";
+  }
+  return null;
+}
