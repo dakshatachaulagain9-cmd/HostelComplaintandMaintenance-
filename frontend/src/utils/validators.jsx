@@ -25,9 +25,22 @@ export function validateRegister({ name, email, password, confirmPassword }) {
     errors.password = "Password must be at least 8 characters";
   } else if (password.length > 72) {
     errors.password = "Password must be at most 72 characters";
-    if (confirmPassword !== password) {
-      errors.confirmPassword = "Passwords do not match";
-    }
+  }
+  if (confirmPassword !== password) {
+    errors.confirmPassword = "Passwords do not match";
+  }
+  return errors;
+}
+export function validateComplaint(form) {
+  const errors = {};
+  if (form.title.trim().length < 3) {
+    errors.title = "Title must be at least 3 characters";
+  }
+  if (form.category.trim().length < 2) {
+    errors.category = "Category must be at least 2 characters";
+  }
+  if (form.description.trim().length < 10) {
+    errors.description = "Description must be at least 10 characters";
   }
   return errors;
 }
