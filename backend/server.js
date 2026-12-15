@@ -7,6 +7,8 @@ import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { initDb } from "./src/config/initDb.js";
 import authRoutes from "./src/routes/authRoutes.js";
+import complaintRoutes from "./src/routes/complaintRoutes.js";
+import { protect } from "./src/middleware/authMiddleware.js";
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -28,6 +30,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/complaints", protect, complaintRoutes);
 
 app.get("/api/about", (req, res) => {
   res.json({
