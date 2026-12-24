@@ -1,7 +1,10 @@
 import { AppError } from "../utils/AppError.js";
 import { validateComplaint } from "../utils/validator.js";
 import * as Complaint from "../model/complaintModel.js";
+import { removeUpload, uploadPath } from "../utils/files.js";
+
 const STATUSES = ["pending", "in_progress", "resolved"];
+
 function parseId(value) {
   const id = Number(value);
   if (!Number.isInteger(id) || id < 1) {
@@ -9,29 +12,12 @@ function parseId(value) {
   }
   return id;
 }
-async function getAllowedComplaint(req) {
-  const complaint = await Complaint.findById(parseId(req.params.id));
-  if (!complaint) {
-    throw new AppError("Complaint not found", 404);
-  }
-  if (req.user.role !== "admin") {
-    if (complaint.hosteller_id !== req.user.hosteller_id) {
-      throw new AppError("Complaint not found", 404);
-    }
-    if (complaint.status !== "pending") {
-      throw new AppError("Only pending complaints can be changed", 403);
-    }
-  }
-  return complaint;
+
+function photoPathFrom(req) {
+  return req.file ? `complaints/${req.file.filename}` : null;
 }
-export async function getComplaints(req, res) {
-  const { status, search } = req.query;
-  const hostellerId =
-    req.user.role === "admin" ? undefined : req.user.hosteller_id;
-  const complaints = await Complaint.findAll({ status, search, hostellerId });
-  res.json(complaints);
-}
-export async function getComplaintById(req, res) {
+
+async function getOwnComplaint(req) {
   const complaint = await Complaint.findById(parseId(req.params.id));
   if (
     !complaint ||
@@ -40,39 +26,84 @@ export async function getComplaintById(req, res) {
   ) {
     throw new AppError("Complaint not found", 404);
   }
-  res.json(complaint);
+  return complaint;
 }
+
+async function getAllowedComplaint(req) {
+  const complaint = await getOwnComplaint(req);
+  if (req.user.role !== "admin" && complaint.status !== "pending") {
+    throw new AppError("Only pending complaints can be changed", 403);
+  }
+  return complaint;
+}
+
+export async function getComplaints(req, res) {
+  const { status, search } = req.query;
+  const hostellerId =
+    req.user.role === "admin" ? undefined : req.user.hosteller_id;
+  const complaints = await Complaint.findAll({ status, search, hostellerId });
+  res.json(complaints);
+}
+
+export async function getComplaintById(req, res) {
+  res.json(await getOwnComplaint(req));
+}
+
+export async function getComplaintPhoto(req, res) {
+  const complaint = await getOwnComplaint(req);
+  if (!complaint.photo_path) {
+    throw new AppError("No photo for this complaint", 404);
+  }
+  res.sendFile(uploadPath(complaint.photo_path));
+}
+
 export async function createComplaint(req, res) {
-  const error = validateComplaint(req.body);
-  if (error) {
-    throw new AppError(error, 400);
+  const photoPath = photoPathFrom(req);
+  try {
+    const error = validateComplaint(req.body);
+    if (error) {
+      throw new AppError(error, 400);
+    }
+    const complaint = await Complaint.create(
+      req.user.hosteller_id,
+      req.body.title.trim(),
+      req.body.category.trim(),
+      req.body.description.trim(),
+      photoPath,
+    );
+    res.status(201).json(complaint);
+  } catch (err) {
+    await removeUpload(photoPath);
+    throw err;
   }
-  const complaint = await Complaint.create(
-    req.user.hosteller_id,
-    req.body.title.trim(),
-    req.body.category.trim(),
-    req.body.description.trim(),
-  );
-  res.status(201).json(complaint);
 }
+
 export async function updateComplaint(req, res) {
-  const id = parseId(req.params.id);
-  const error = validateComplaint(req.body);
-  if (error) {
-    throw new AppError(error, 400);
+  const photoPath = photoPathFrom(req);
+  try {
+    const error = validateComplaint(req.body);
+    if (error) {
+      throw new AppError(error, 400);
+    }
+    const existing = await getAllowedComplaint(req);
+    const complaint = await Complaint.update(
+      existing.complaint_id,
+      req.body.title.trim(),
+      req.body.category.trim(),
+      req.body.description.trim(),
+      photoPath,
+    );
+    if (!complaint) {
+      throw new AppError("Complaint not found", 404);
+    }
+    if (photoPath) await removeUpload(existing.photo_path);
+    res.json(complaint);
+  } catch (err) {
+    await removeUpload(photoPath);
+    throw err;
   }
-  await getAllowedComplaint(req);
-  const complaint = await Complaint.update(
-    id,
-    req.body.title.trim(),
-    req.body.category.trim(),
-    req.body.description.trim(),
-  );
-  if (!complaint) {
-    throw new AppError("Complaint not found", 404);
-  }
-  res.json(complaint);
 }
+
 export async function updateComplaintStatus(req, res) {
   const id = parseId(req.params.id);
   const status = req.body?.status;
@@ -85,11 +116,13 @@ export async function updateComplaintStatus(req, res) {
   }
   res.json(complaint);
 }
+
 export async function deleteComplaint(req, res) {
   await getAllowedComplaint(req);
   const complaint = await Complaint.remove(parseId(req.params.id));
   if (!complaint) {
     throw new AppError("Complaint not found", 404);
   }
+  await removeUpload(complaint.photo_path);
   res.json({ message: "Complaint deleted", complaint });
 }
