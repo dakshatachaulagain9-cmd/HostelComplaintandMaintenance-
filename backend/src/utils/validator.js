@@ -1,4 +1,5 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function validateRegister(body) {
   const { name, email, password } = body ?? {};
   if (
@@ -22,6 +23,7 @@ export function validateRegister(body) {
   }
   return null;
 }
+
 export function validateLogin(body) {
   const { email, password } = body ?? {};
   if (
