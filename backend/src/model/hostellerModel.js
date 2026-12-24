@@ -67,3 +67,20 @@ export async function findAllUsers() {
   );
   return result.rows;
 }
+
+export async function findAvatarPath(id) {
+  const result = await pool.query(
+    "SELECT avatar_path FROM hosteller WHERE hosteller_id = $1",
+    [id],
+  );
+  return result.rows[0]?.avatar_path;
+}
+
+export async function setAvatar(id, avatarPath) {
+  const result = await pool.query(
+    `UPDATE hosteller SET avatar_path = $1 WHERE hosteller_id = $2
+     RETURNING ${PUBLIC_COLUMNS}`,
+    [avatarPath, id],
+  );
+  return result.rows[0];
+}

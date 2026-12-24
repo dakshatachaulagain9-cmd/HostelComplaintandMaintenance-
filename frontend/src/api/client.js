@@ -2,13 +2,14 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 export async function api(path, { method = "GET", body } = {}) {
   let response;
+  const isFormData = body instanceof FormData;
 
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       credentials: "include",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body && !isFormData ? { "Content-Type": "application/json" } : undefined,
+      body: isFormData ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new Error("Cannot reach the server. Is the backend running?");
@@ -19,7 +20,7 @@ export async function api(path, { method = "GET", body } = {}) {
   try {
     data = await response.json();
   } catch {
-    // Response is not valid JSON
+    
   }
 
   if (!response.ok) {

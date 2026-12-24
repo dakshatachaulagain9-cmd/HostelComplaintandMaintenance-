@@ -1,21 +1,27 @@
+
 import pool from "../config/db.js";
+
 export async function createComplaintsTable() {
   await pool.query(`
-CREATE TABLE IF NOT EXISTS complaint (
-complaint_id SERIAL PRIMARY KEY,
-hosteller_id INTEGER NOT NULL REFERENCES hosteller(hosteller_id) ON DELETE CASCADE,
-title VARCHAR(100) NOT NULL,
-category VARCHAR(50) NOT NULL,
-description TEXT NOT NULL,
-status VARCHAR(20) NOT NULL DEFAULT 'pending',
-created_at TIMESTAMP NOT NULL DEFAULT NOW()
-)
-`);
+    CREATE TABLE IF NOT EXISTS complaint (
+      complaint_id SERIAL PRIMARY KEY,
+      hosteller_id INTEGER NOT NULL REFERENCES hosteller(hosteller_id) ON DELETE CASCADE,
+      title VARCHAR(100) NOT NULL,
+      category VARCHAR(50) NOT NULL,
+      description TEXT NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    )
+  `);
+  await pool.query(
+    "ALTER TABLE complaint ADD COLUMN IF NOT EXISTS photo_path VARCHAR(255)",
+  );
   await pool.query(`
-CREATE UNIQUE INDEX IF NOT EXISTS complaint_hosteller_title_unique
-ON complaint (hosteller_id, LOWER(title))
-`);
+    CREATE UNIQUE INDEX IF NOT EXISTS complaint_hosteller_title_unique
+    ON complaint (hosteller_id, LOWER(title))
+  `);
 }
+
 export async function seedComplaints() {
   const result = await pool.query(
     "SELECT COUNT(*)::int AS count FROM complaint",
@@ -44,6 +50,7 @@ export async function seedComplaints() {
     );
   }
 }
+
 export async function findAll({ status, search, hostellerId } = {}) {
   const conditions = [];
   const values = [];
@@ -62,13 +69,14 @@ export async function findAll({ status, search, hostellerId } = {}) {
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const result = await pool.query(
     `SELECT complaint.*, hosteller.name AS hosteller_name
-FROM complaint
-JOIN hosteller ON hosteller.hosteller_id = complaint.hosteller_id
-${where} ORDER BY complaint.complaint_id`,
+     FROM complaint
+     JOIN hosteller ON hosteller.hosteller_id = complaint.hosteller_id
+     ${where} ORDER BY complaint.complaint_id`,
     values,
   );
   return result.rows;
 }
+
 export async function findById(id) {
   const result = await pool.query(
     "SELECT * FROM complaint WHERE complaint_id = $1",
@@ -76,20 +84,23 @@ export async function findById(id) {
   );
   return result.rows[0];
 }
-export async function create(hostellerId, title, category, description) {
+
+export async function create(hostellerId, title, category, description, photoPath = null) {
   const result = await pool.query(
-    "INSERT INTO complaint (hosteller_id, title, category, description) VALUES ($1, $2, $3, $4) RETURNING *",
-    [hostellerId, title, category, description],
+    "INSERT INTO complaint (hosteller_id, title, category, description, photo_path) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+    [hostellerId, title, category, description, photoPath],
   );
   return result.rows[0];
 }
-export async function update(id, title, category, description) {
+
+export async function update(id, title, category, description, photoPath = null) {
   const result = await pool.query(
-    "UPDATE complaint SET title = $1, category = $2, description = $3 WHERE complaint_id = $4 RETURNING *",
-    [title, category, description, id],
+    "UPDATE complaint SET title = $1, category = $2, description = $3, photo_path = COALESCE($4, photo_path) WHERE complaint_id = $5 RETURNING *",
+    [title, category, description, photoPath, id],
   );
   return result.rows[0];
 }
+
 export async function updateStatus(id, status) {
   const result = await pool.query(
     "UPDATE complaint SET status = $1 WHERE complaint_id = $2 RETURNING *",
@@ -97,6 +108,7 @@ export async function updateStatus(id, status) {
   );
   return result.rows[0];
 }
+
 export async function remove(id) {
   const result = await pool.query(
     "DELETE FROM complaint WHERE complaint_id = $1 RETURNING *",
