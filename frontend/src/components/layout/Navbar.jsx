@@ -1,15 +1,25 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import Container from "./Container";
-import Button from "../ui/Button";
 import Avatar from "../ui/Avatar";
 import { useAuth } from "../../hooks/useAuth";
+import logo from "../../assets/logo.png";
 
-const links = [
+const publicLinks = [
   { label: "Features", href: "/#features" },
   { label: "How it works", href: "/#how" },
   { label: "Contact", href: "/#contact" },
 ];
+
+const pillBase = "flex items-center gap-2 rounded-xl px-4 py-2 text-sm";
+
+function pillClass({ isActive }) {
+  return `${pillBase} ${
+    isActive
+      ? "bg-[#0f2a25] font-semibold text-white"
+      : "font-medium text-[#0f2a25]"
+  }`;
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -28,57 +38,69 @@ export default function Navbar() {
 
   const accountLinks = user && (
     <>
-      <Link to="/profile" onClick={closeMenu} className="flex items-center gap-2">
-        <Avatar user={user} size="sm" />
-        <span className="text-sm text-slate-600">{user.name}</span>
-      </Link>
-      <Button as={Link} to="/dashboard" variant="ghost" onClick={closeMenu}>
+      <NavLink to="/dashboard" end className={pillClass} onClick={closeMenu}>
         Dashboard
-      </Button>
-      <Button as={Link} to="/complaints" variant="ghost" onClick={closeMenu}>
+      </NavLink>
+      <NavLink to="/complaints" className={pillClass} onClick={closeMenu}>
         {user.role === "admin" ? "Complaints" : "My Complaints"}
-      </Button>
-      {user.role === "admin" && (
-        <Button as={Link} to="/admin" variant="ghost" onClick={closeMenu}>
-          Admin
-        </Button>
-      )}
-      <Button variant="outline" onClick={handleLogout}>
+      </NavLink>
+      <NavLink to="/profile" className={pillClass} onClick={closeMenu}>
+        <Avatar user={user} size="sm" />
+        Profile
+      </NavLink>
+      <button
+        type="button"
+        onClick={handleLogout}
+        className={`${pillBase} font-medium text-[#0f2a25]`}
+      >
         Log out
-      </Button>
+      </button>
     </>
   );
 
   const guestLinks = (
     <>
-      <Button as={Link} to="/login" variant="ghost" onClick={closeMenu}>
+      <NavLink to="/login" className={pillClass} onClick={closeMenu}>
         Log in
-      </Button>
-      <Button as={Link} to="/register" onClick={closeMenu}>
-        Get started
-      </Button>
+      </NavLink>
+      <NavLink to="/register" className={pillClass} onClick={closeMenu}>
+        Sign up
+      </NavLink>
     </>
   );
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between">
-        <Link to="/" className="text-xl font-bold text-brand-700">
+    <header className="sticky top-0 z-20 bg-[#70c4ae]">
+      <Container className="flex h-16 items-center justify-between gap-4">
+        <Link
+          to={user ? "/dashboard" : "/"}
+          className="flex items-center gap-3 text-xl font-bold text-[#0f2a25]"
+        >
+          <img src={logo} alt="Resolva logo" className="size-10 rounded-xl" />
           Resolva
         </Link>
-        <nav className="hidden items-center gap-6 md:flex">
-          {links.map((link) => (
-            <a key={link.href} href={link.href} className="text-slate-600 hover:text-brand-700">
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-3 md:flex">
+
+        {!user && (
+          <nav className="hidden items-center gap-6 md:flex">
+            {publicLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="text-sm font-medium text-[#0f2a25] hover:underline"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        )}
+
+        <div className="hidden items-center gap-1 rounded-2xl bg-[#0f2a251f] p-1 md:flex">
           {user ? accountLinks : guestLinks}
         </div>
+
         <button
           type="button"
-          className="min-h-11 rounded-lg px-4 font-semibold text-slate-700 hover:bg-slate-100 md:hidden"
+          className="min-h-11 rounded-xl px-4 font-semibold text-[#0f2a25] md:hidden"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
@@ -87,18 +109,19 @@ export default function Navbar() {
       </Container>
 
       {open && (
-        <div className="border-t border-slate-200 bg-white md:hidden">
-          <Container className="flex flex-col gap-2 py-3">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={closeMenu}
-                className="rounded-lg px-3 py-3 text-slate-700 hover:bg-slate-100"
-              >
-                {link.label}
-              </a>
-            ))}
+        <div className="border-t border-[#0f2a2533] md:hidden">
+          <Container className="flex flex-col gap-1 py-3">
+            {!user &&
+              publicLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMenu}
+                  className="rounded-xl px-4 py-3 text-sm font-medium text-[#0f2a25]"
+                >
+                  {link.label}
+                </a>
+              ))}
             {user ? accountLinks : guestLinks}
           </Container>
         </div>
