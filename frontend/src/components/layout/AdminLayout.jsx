@@ -1,9 +1,11 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import logo from "../../assets/logo.png";
 
 const links = [
   { label: "Admin dashboard", to: "/admin" },
   { label: "All complaints", to: "/admin/complaints" },
+  { label: "Hostellers", to: "/admin/hostellers" },
 ];
 
 export default function AdminLayout() {
@@ -19,9 +21,7 @@ export default function AdminLayout() {
     <div className="flex min-h-screen flex-col bg-[#101f1d] md:flex-row">
       <aside className="flex flex-col gap-5 bg-[#70c4ae] px-4 py-5 md:w-52 md:shrink-0">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-[#ffffff] text-lg font-bold text-[#0f2a25]">
-            R
-          </div>
+          <img src={logo} alt="Resolva logo" className="size-10 rounded-xl" />
           <p className="text-xl font-bold text-[#0f2a25]">Resolva</p>
         </div>
         <nav className="flex flex-col gap-1 rounded-2xl bg-[#0f2a251f] p-2">
