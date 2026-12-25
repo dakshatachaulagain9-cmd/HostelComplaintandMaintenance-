@@ -1,10 +1,18 @@
 import { useState } from "react";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
+import { complaintPhotoUrl } from "../../utils/urls";
 export default function ComplaintCard({ complaint, onEdit, onDelete }) {
   const [confirming, setConfirming] = useState(false);
   return (
     <Card>
+      {complaint.photo_path && (
+        <img
+          src={complaintPhotoUrl(complaint)}
+          alt={complaint.title}
+          className="mb-3 h-40 w-full rounded-xl object-cover"
+        />
+      )}
       <p className="text-lg font-semibold text-slate-900">{complaint.title}</p>
       <p className="text-slate-600">{complaint.category}</p>
       <p className="mt-2 text-sm text-slate-600">{complaint.description}</p>
