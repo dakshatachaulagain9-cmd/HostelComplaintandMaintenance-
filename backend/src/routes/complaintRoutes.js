@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authorize } from "../middleware/authMiddleware.js";
 import { uploadPhoto } from "../middleware/upload.js";
+import { checkFileSignature } from "../middleware/checkFileSignature.js";
 import {
   getComplaints,
   getComplaintById,
@@ -16,8 +17,20 @@ const router = Router();
 router.get("/", getComplaints);
 router.get("/:id", getComplaintById);
 router.get("/:id/photo", getComplaintPhoto);
-router.post("/", authorize("hosteller"), uploadPhoto, createComplaint);
-router.put("/:id", authorize("hosteller", "admin"), uploadPhoto, updateComplaint);
+router.post(
+  "/",
+  authorize("hosteller"),
+  uploadPhoto,
+  checkFileSignature,
+  createComplaint,
+);
+router.put(
+  "/:id",
+  authorize("hosteller", "admin"),
+  uploadPhoto,
+  checkFileSignature,
+  updateComplaint,
+);
 router.delete("/:id", authorize("hosteller", "admin"), deleteComplaint);
 router.patch("/:id/status", authorize("admin"), updateComplaintStatus);
 
