@@ -1,23 +1,41 @@
 import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
 import { validateRegister, validateLogin } from "../utils/validator.js";
-import {signToken,COOKIE_NAME, cookieOptions,clearCookieOptions,} from "../utils/token.js";
-import { createHosteller, findByEmail,} from "../model/hostellerModel.js";
+import {
+  signToken,
+  COOKIE_NAME,
+  cookieOptions,
+  clearCookieOptions,
+} from "../utils/token.js";
+import { createHosteller, findByEmail } from "../model/hostellerModel.js";
+
+const BLOCKS = ["A", "B", "C"];
 
 export async function register(req, res) {
   const error = validateRegister(req.body);
   if (error) {
     throw new AppError(error, 400);
   }
+  if (!BLOCKS.includes(req.body.block)) {
+    throw new AppError("Please choose your block", 400);
+  }
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
   const phone = req.body.phone || null;
+  const block = req.body.block;
   const existing = await findByEmail(email);
+  
   if (existing) {
     throw new AppError("Email already registered", 409);
   }
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const hosteller = await createHosteller(name, email, phone, passwordHash);
+  const hosteller = await createHosteller(
+    name,
+    email,
+    phone,
+    passwordHash,
+    block,
+  );
   res.status(201).json({ message: "Registered successfully", hosteller });
 }
 
@@ -43,13 +61,16 @@ export async function login(req, res) {
       name: hosteller.name,
       email: hosteller.email,
       phone: hosteller.phone,
+      block: hosteller.block,
       role: hosteller.role,
+      room_number: hosteller.room_number,
+      avatar_path: hosteller.avatar_path,
       created_at: hosteller.created_at,
     },
   });
 }
- export function me(req, res) {
 
+export function me(req, res) {
   res.json({ user: req.user });
 }
 
