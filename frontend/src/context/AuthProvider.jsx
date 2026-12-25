@@ -19,17 +19,24 @@ export default function AuthProvider({ children }) {
     const data = await loginUser(credentials);
     setUser(data.user);
   }
-    async function register(details) {
-      await registerUser(details);
-    }
+  async function register(details) {
+    await registerUser(details);
+  }
 
   async function logout() {
     await logoutUser();
     setUser(null);
   }
-  const isAdmin=user?.role==="admin";
+
+  function updateUser(newUser) {
+    setUser(newUser);
+  }
+
+  const isAdmin = user?.role === "admin";
   return (
-    <AuthContext.Provider value={{ user, loading,isAdmin, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, isAdmin, login, register, logout, updateUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

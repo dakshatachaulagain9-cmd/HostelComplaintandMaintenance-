@@ -22,9 +22,25 @@ export async function createHostellersTable() {
     ALTER TABLE hosteller
     ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
   `);
+
+  await pool.query(`
+    ALTER TABLE hosteller
+    ADD COLUMN IF NOT EXISTS avatar_path VARCHAR(255)
+  `);
+
+  await pool.query(`
+    ALTER TABLE hosteller
+    ADD COLUMN IF NOT EXISTS block VARCHAR(10)
+  `);
+
+  await pool.query(`
+    ALTER TABLE hosteller
+    ADD COLUMN IF NOT EXISTS room_number VARCHAR(10)
+  `);
 }
 
-const PUBLIC_COLUMNS = "hosteller_id, name, email, phone, role, created_at";
+const PUBLIC_COLUMNS =
+  "hosteller_id, name, email, phone, block, room_number, role, avatar_path, created_at";
 
 export async function findByEmail(email) {
   const result = await pool.query(
@@ -42,12 +58,18 @@ export async function findById(id) {
   return result.rows[0];
 }
 
-export async function createHosteller(name, email, phone, passwordHash) {
+export async function createHosteller(
+  name,
+  email,
+  phone,
+  passwordHash,
+  block = null,
+) {
   const result = await pool.query(
-    `INSERT INTO hosteller (name, email, phone, password_hash)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO hosteller (name, email, phone, password_hash, block)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, phone, passwordHash],
+    [name, email, phone, passwordHash, block],
   );
   return result.rows[0];
 }
@@ -81,6 +103,25 @@ export async function setAvatar(id, avatarPath) {
     `UPDATE hosteller SET avatar_path = $1 WHERE hosteller_id = $2
      RETURNING ${PUBLIC_COLUMNS}`,
     [avatarPath, id],
+  );
+  return result.rows[0];
+}
+
+export async function updateHosteller(id, name, phone, block, roomNumber) {
+  const result = await pool.query(
+    `UPDATE hosteller
+     SET name = $1, phone = $2, block = $3, room_number = $4
+     WHERE hosteller_id = $5
+     RETURNING ${PUBLIC_COLUMNS}`,
+    [name, phone, block, roomNumber, id],
+  );
+  return result.rows[0];
+}
+
+export async function removeHosteller(id) {
+  const result = await pool.query(
+    `DELETE FROM hosteller WHERE hosteller_id = $1 RETURNING ${PUBLIC_COLUMNS}`,
+    [id],
   );
   return result.rows[0];
 }

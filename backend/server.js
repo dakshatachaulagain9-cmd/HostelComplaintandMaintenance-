@@ -9,6 +9,7 @@ import { errorHandler } from "./src/middleware/errorHandler.js";
 import { initDb } from "./src/config/initDb.js";
 import authRoutes from "./src/routes/authRoutes.js";
 import complaintRoutes from "./src/routes/complaintRoutes.js";
+import hostellerRoutes from "./src/routes/hostellerRoutes.js";
 import { protect } from "./src/middleware/authMiddleware.js";
 import { UPLOAD_ROOT } from "./src/config/paths.js";
 import profileRoutes from "./src/routes/profileRoutes.js";

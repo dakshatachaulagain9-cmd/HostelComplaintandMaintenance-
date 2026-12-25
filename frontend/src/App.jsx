@@ -16,6 +16,9 @@ import RoleRoute from "./routes/RoleRoute.jsx";
 import AdminComplaints from "./pages/AdminComplaints.jsx";
 import AdminLayout from "./components/layout/AdminLayout.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
+import AdminHostellers from "./pages/AdminHostellers.jsx";
+import Profile from "./pages/Profile.jsx";
+import AddPicture from "./pages/AddPicture.jsx";
 export default function App() {
   useEffect(() => {
     api("/health").then(console.log).catch(console.error);
@@ -37,6 +40,8 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/complaints" element={<Complaints />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/add-picture" element={<AddPicture />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
@@ -47,6 +52,7 @@ export default function App() {
           <Route element={<AdminLayout />}>
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/complaints" element={<AdminComplaints />} />
+            <Route path="/admin/hostellers" element={<AdminHostellers />} />
           </Route>
         </Route>
       </Route>

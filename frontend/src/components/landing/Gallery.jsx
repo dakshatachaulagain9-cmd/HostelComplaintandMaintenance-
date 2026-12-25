@@ -1,9 +1,18 @@
 import Container from "../layout/Container";
-const photos = [
-  { src: "/gallery/bb.png", alt: "The main building" },
-  { src: "/gallery/eye.png", alt: "The library reading room" },
-  { src: "/gallery/moon.png", alt: "A computer lab" },
-];
+
+const images = {
+  hero: "/gallery/hero.png",
+  report: "/gallery/report.png",
+  track: "/gallery/track.png",
+  rate: "/gallery/rating.png",
+  tracking: "/gallery/tracking.png",
+  water: "/gallery/water.png",
+  electricity: "/gallery/electricity.png",
+  furniture: "/gallery/furniture.png",
+  internet: "/gallery/internet.png",
+  admin: "/gallery/admin.png",
+};
+
 export default function Gallery() {
   return (
     <section id="gallery" className="scroll-mt-16 py-16 sm:py-20">
