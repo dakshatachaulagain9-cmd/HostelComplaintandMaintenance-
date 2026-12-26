@@ -62,7 +62,7 @@ const problems = [
 
 const contactInfo = [
   { label: "Email", value: "support@resolva.com" },
-  { label: "Phone", value: "+977 98XXXXXXXX" },
+  { label: "Phone", value: "+977 9801111111" },
   { label: "Office", value: "Hostel office, ground floor" },
   { label: "Office hours", value: "Sunday to Friday, 9 AM to 5 PM" },
 ];
