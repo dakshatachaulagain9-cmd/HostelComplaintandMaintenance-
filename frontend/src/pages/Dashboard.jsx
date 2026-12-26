@@ -1,23 +1,36 @@
+import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import Container from "../components/layout/Container";
 import StatusBadge from "../components/complaints/StatusBadge";
 import { useAuth } from "../hooks/useAuth";
-
-const stats = [
-  { value: "1", label: "Open complaints" },
-  { value: "6", label: "Resolved so far" },
-  { value: "1.5 days", label: "Average wait" },
-];
-
-const complaints = [
-  { id: 1, title: "Tap leaking", room: "Room 204", status: "in_progress" },
-  { id: 2, title: "Broken window latch", room: "Room 204", status: "resolved" },
-];
+import { getComplaints } from "../api/complaint";
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const [complaints, setComplaints] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (user.role === "admin") return;
+    getComplaints()
+      .then(setComplaints)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [user.role]);
 
   if (user.role === "admin") return <Navigate to="/admin" replace />;
+
+  const resolved = complaints.filter((c) => c.status === "resolved").length;
+  const known = !loading && !error;
+  const stats = [
+    { value: known ? complaints.length - resolved : "-", label: "Open complaints" },
+    { value: known ? resolved : "-", label: "Resolved so far" },
+    { value: known ? complaints.length : "-", label: "Total reported" },
+  ];
+  const recent = [...complaints]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, 5);
 
   return (
     <div className="min-h-screen bg-[#0f1c1a]">
@@ -50,9 +63,14 @@ export default function Dashboard() {
         <div className="mt-6 rounded-[17px] border border-[#26433b] bg-[#162825] p-5">
           <h2 className="text-xl font-bold text-[#e6f4ee]">My complaints</h2>
           <div className="mt-4 flex flex-col gap-3">
-            {complaints.map((complaint) => (
+            {loading && <p className="text-[#9fc4b6]">Loading complaints...</p>}
+            {error && <p className="text-[#f2a883]">{error}</p>}
+            {known && recent.length === 0 && (
+              <p className="text-[#9fc4b6]">You have not reported anything yet.</p>
+            )}
+            {recent.map((complaint) => (
               <div
-                key={complaint.id}
+                key={complaint.complaint_id}
                 className="flex items-center justify-between rounded-[10px] border border-[#26433b] bg-[#101e1c] px-4 py-3"
               >
                 <div>
@@ -60,7 +78,7 @@ export default function Dashboard() {
                     {complaint.title}
                   </p>
                   <p className="mt-1 text-[13px] text-[#9fc4b6]">
-                    {complaint.room}
+                    {complaint.category}
                   </p>
                 </div>
                 <StatusBadge status={complaint.status} />
