@@ -38,6 +38,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/complaints", protect, complaintRoutes);
+app.use("/api/hostellers", protect, hostellerRoutes);
 app.use("/api/profile", protect, profileRoutes);
 app.get("/api/about", (req, res) => {
   res.json({
