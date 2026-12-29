@@ -9,6 +9,7 @@ import {
   createComplaint,
   updateComplaint,
   updateComplaintStatus,
+  updateComplaintPriority,
   deleteComplaint,
 } from "../controllers/complaintController.js";
 
@@ -33,5 +34,6 @@ router.put(
 );
 router.delete("/:id", authorize("hosteller", "admin"), deleteComplaint);
 router.patch("/:id/status", authorize("admin"), updateComplaintStatus);
+router.patch("/:id/priority", authorize("admin"), updateComplaintPriority);
 
 export default router;
