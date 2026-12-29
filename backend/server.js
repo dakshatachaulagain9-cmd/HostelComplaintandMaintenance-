@@ -13,6 +13,7 @@ import hostellerRoutes from "./src/routes/hostellerRoutes.js";
 import { protect } from "./src/middleware/authMiddleware.js";
 import { UPLOAD_ROOT } from "./src/config/paths.js";
 import profileRoutes from "./src/routes/profileRoutes.js";
+import feedbackRoutes from "./src/routes/feedbackRoutes.js";
 const app = express();
 const PORT = process.env.PORT || 8000;
 
@@ -40,6 +41,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/complaints", protect, complaintRoutes);
 app.use("/api/hostellers", protect, hostellerRoutes);
 app.use("/api/profile", protect, profileRoutes);
+app.use("/api/complaints", protect, feedbackRoutes);
 app.get("/api/about", (req, res) => {
   res.json({
     project: "hostel complaint and maintenance",
