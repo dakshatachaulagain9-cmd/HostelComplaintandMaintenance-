@@ -1,15 +1,21 @@
 const styles = {
-  High: "bg-[#4a1f27] text-[#f0636f]",
-  Medium: "bg-[#4a3016] text-[#f59e2b]",
-  Low: "bg-[#1c3a2c] text-[#3fbf7f]",
+  low: "bg-[#eef0ec] text-[#52665f]",
+  medium: "bg-[#fff1c9] text-[#7a5a0c]",
+  urgent: "bg-[#fde8e4] text-[#b42318]",
 };
 
-export default function PriorityBadge({ level, children }) {
+const labels = {
+  low: "Low",
+  medium: "Medium",
+  urgent: "Urgent",
+};
+
+export default function PriorityBadge({ priority = "medium" }) {
   return (
     <span
-      className={`rounded-full px-3 py-1 text-sm font-semibold ${styles[level]}`}
+      className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${styles[priority] || styles.medium}`}
     >
-      {children || level}
+      {labels[priority] || "Medium"}
     </span>
   );
 }
