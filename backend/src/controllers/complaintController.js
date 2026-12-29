@@ -4,6 +4,7 @@ import * as Complaint from "../model/complaintModel.js";
 import { removeUpload, uploadPath } from "../utils/files.js";
 
 const STATUSES = ["pending", "in_progress", "resolved"];
+const PRIORITIES = ["low", "medium", "urgent"];
 
 function parseId(value) {
   const id = Number(value);
@@ -111,6 +112,19 @@ export async function updateComplaintStatus(req, res) {
     throw new AppError("Status must be pending, in_progress or resolved", 400);
   }
   const complaint = await Complaint.updateStatus(id, status);
+  if (!complaint) {
+    throw new AppError("Complaint not found", 404);
+  }
+  res.json(complaint);
+}
+
+export async function updateComplaintPriority(req, res) {
+  const id = parseId(req.params.id);
+  const priority = req.body?.priority;
+  if (!PRIORITIES.includes(priority)) {
+    throw new AppError("Priority must be low, medium or urgent", 400);
+  }
+  const complaint = await Complaint.updatePriority(id, priority);
   if (!complaint) {
     throw new AppError("Complaint not found", 404);
   }
