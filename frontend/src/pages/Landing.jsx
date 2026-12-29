@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
 
+const wardenPhone = "9812304563"; 
+
 const images = {
   hero: "/gallery/hero.png",
   report: "/gallery/report.png",
@@ -13,7 +15,6 @@ const images = {
   internet: "/gallery/internet.png",
   admin: "/gallery/admin.png",
 };
-
 
 const steps = [
   {
@@ -30,35 +31,18 @@ const steps = [
   },
   {
     number: "03",
-    title: "Rate the fix",
-    text: "Once the issue is resolved, let the hostel team know how it went.",
+    title: "Get it resolved",
+    text: "When the repair is finished, your complaint shows as resolved.",
     image: images.rate,
   },
 ];
 
 const problems = [
-  {
-    title: "Water and plumbing",
-    text: "Leaking taps, blocked drains, no hot water.",
-    image: images.water,
-  },
-  {
-    title: "Electricity",
-    text: "Broken fans, dead sockets, lights that won’t turn on.",
-    image: images.electricity,
-  },
-  {
-    title: "Furniture",
-    text: "Broken beds, loose cupboards, damaged desks.",
-    image: images.furniture,
-  },
-  {
-    title: "Internet",
-    text: "Slow or missing Wi-Fi in your room or floor.",
-    image: images.internet,
-  },
+  { title: "Water and plumbing", text: "Leaking taps, blocked drains, no hot water.", image: images.water },
+  { title: "Electricity", text: "Broken fans, dead sockets, lights that won’t turn on.", image: images.electricity },
+  { title: "Furniture", text: "Broken beds, loose cupboards, damaged desks.", image: images.furniture },
+  { title: "Internet", text: "Slow or missing Wi-Fi in your room or floor.", image: images.internet },
 ];
-
 
 const contactInfo = [
   { label: "Email", value: "support@resolva.com" },
@@ -67,162 +51,123 @@ const contactInfo = [
   { label: "Office hours", value: "Sunday to Friday, 9 AM to 5 PM" },
 ];
 
+const trackingSteps = [
+  { mark: "1", title: "Pending", note: "Issue submitted", color: "bg-[#fef3c7] text-[#92400e]" },
+  { mark: "2", title: "In progress", note: "Repair underway", color: "bg-[#e1eeff] text-[#1d4f91]" },
+  { mark: "3", title: "Resolved", note: "Repair finished", color: "bg-[#ddf3e4] text-[#1f6b3a]" },
+];
+
+const card = "overflow-hidden rounded-xl border border-[#e8d9ac] bg-[#fff9e8]";
+const picture = "w-full rounded-[20px] border border-[#e8d9ac] object-cover";
+const button = "rounded-[10px] bg-[#4f7a3a] px-5 py-3 font-semibold text-white hover:bg-[#3f632e]";
+const divider = "my-12 h-px bg-[#e8d9ac]";
+
 function SectionTitle({ label, title, text }) {
   return (
     <div className="max-w-2xl">
-      <p className="text-xs font-bold tracking-[0.14em] text-[#f2a883]">
-        {label}
-      </p>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#e6f4ee]">
-        {title}
-      </h2>
-      {text && <p className="mt-3 text-[#9fc4b6]">{text}</p>}
+      <p className="text-xs font-bold tracking-[0.14em] text-[#9a4a12]">{label}</p>
+      <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#12201d]">{title}</h2>
+      {text && <p className="mt-3 text-[#354a43]">{text}</p>}
     </div>
   );
 }
 
 export default function Landing() {
   return (
-    <div className="bg-[#0f1c1a]">
+    <div className="bg-[#fcf1d0]">
       <Container className="py-12 sm:py-16 lg:py-[68px]">
         {/* Hero */}
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
           <div>
-            <p className="text-xs font-bold tracking-[0.14em] text-[#6fc4af]">
-              HOSTEL SUPPORT
-            </p>
-            <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#e6f4ee] sm:text-5xl lg:text-6xl">
+            <p className="text-xs font-bold tracking-[0.14em] text-[#3f632e]">HOSTEL SUPPORT</p>
+            <h1 className="mt-3 text-4xl font-bold tracking-tight text-[#12201d] sm:text-5xl lg:text-6xl">
               Every hostel problem, solved.
             </h1>
-            <p className="mt-6 text-lg text-[#9fc4b6]">
-              Report a hostel issue, follow the repair, and tell us how the fix
-              went.
+            <p className="mt-6 text-lg text-[#354a43]">
+              Report a hostel issue and follow the repair until it is fixed.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/register"
-                className="rounded-[10px] bg-[#6fc4af] px-5 py-3 font-semibold text-[#0f2e26]"
-              >
+              <Link to="/register" className={button}>
                 Create an account
               </Link>
               <Link
                 to="/login"
-                className="rounded-[10px] border border-[#2c4940] px-5 py-3 font-semibold text-[#e6f4ee]"
+                className="rounded-[10px] border border-[#4f7a3a] px-5 py-3 font-semibold text-[#1f3318]"
               >
                 Log in
               </Link>
             </div>
           </div>
-
           <img
             src={images.hero}
             alt="Students reporting a hostel problem with Resolva"
-            className="h-72 w-full rounded-[20px] border border-[#335447] object-cover sm:h-96 lg:h-[420px]"
+            className={`${picture} h-72 sm:h-96 lg:h-[420px]`}
           />
         </div>
 
-        <div className="my-12 h-px bg-[#2c4940]" />
+        <div className={divider} />
 
-        <section id="how">
+        <section id="how" className="scroll-mt-20">
           <SectionTitle label="FROM REPORT TO REPAIR" title="How it works" />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {steps.map((step) => (
-              <div
-                key={step.number}
-                className="overflow-hidden rounded-xl border border-[#2c4940] bg-[#162825]"
-              >
-                <img
-                  src={step.image}
-                  alt={step.title}
-                  className="h-44 w-full object-cover"
-                />
+              <div key={step.number} className={card}>
+                <img src={step.image} alt={step.title} className="h-44 w-full object-cover" />
                 <div className="px-5 py-5">
-                  <p className="text-xs font-bold tracking-[0.14em] text-[#f2a883]">
-                    {step.number}
-                  </p>
-                  <p className="mt-2 text-lg font-bold text-[#e6f4ee]">
-                    {step.title}
-                  </p>
-                  <p className="mt-2 text-[15px] text-[#9fc4b6]">{step.text}</p>
+                  <p className="text-xs font-bold tracking-[0.14em] text-[#9a4a12]">{step.number}</p>
+                  <p className="mt-2 text-lg font-bold text-[#12201d]">{step.title}</p>
+                  <p className="mt-2 text-[15px] text-[#354a43]">{step.text}</p>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        <div className="my-12 h-px bg-[#2c4940]" />
+        <div className={divider} />
 
-       
         <section id="tracking">
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
             <img
               src={images.tracking}
               alt="Following a repair on the dashboard"
-              className="h-72 w-full rounded-[20px] border border-[#335447] object-cover sm:h-96"
+              className={`${picture} h-72 sm:h-96`}
             />
             <div>
               <SectionTitle
                 label="REPAIR TRACKING"
                 title="Always know where your repair is"
-                text="No more asking the warden again and again. Every complaint moves from Reported to In progress to Resolved, and you can see it on your dashboard."
+                text="No more asking the warden again and again. Every complaint moves from Pending to In progress to Resolved, and you can see it on your dashboard."
               />
-              <div className="mt-6 rounded-xl border border-[#2c4940] bg-[#12211e] p-5">
+              <div className="mt-6 rounded-xl border border-[#e8d9ac] bg-[#fff9e8] p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xl font-bold text-[#e6f4ee]">
-                      Tap leaking
-                    </p>
-                    <p className="text-sm text-[#9fc4b6]">Room 204</p>
+                    <p className="text-xl font-bold text-[#12201d]">Tap leaking</p>
+                    <p className="text-sm text-[#354a43]">Room 204</p>
                   </div>
-                  <span className="rounded-full bg-[#493421] px-3 py-1 text-xs font-semibold text-[#f5b675]">
+                  <span className="rounded-full bg-[#e1eeff] px-3 py-1 text-xs font-semibold text-[#1d4f91]">
                     In progress
                   </span>
                 </div>
-                <div className="my-4 h-px bg-[#2c4940]" />
+                <div className="my-4 h-px bg-[#e8d9ac]" />
                 <ul className="flex flex-col gap-3 text-sm">
-                  <li className="flex items-center gap-3">
-                    <span className="flex size-6 items-center justify-center rounded-full bg-[#214237] text-xs font-bold text-[#6fc4af]">
-                      ✓
-                    </span>
-                    <span className="font-semibold text-[#e6f4ee]">
-                      Reported
-                    </span>
-                    <span className="ml-auto text-xs text-[#9fc4b6]">
-                      Issue submitted
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <span className="flex size-6 items-center justify-center rounded-full bg-[#493421] text-xs font-bold text-[#f2a883]">
-                      2
-                    </span>
-                    <span className="font-semibold text-[#e6f4ee]">
-                      In progress
-                    </span>
-                    <span className="ml-auto text-xs text-[#9fc4b6]">
-                      Repair underway
-                    </span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <span className="flex size-6 items-center justify-center rounded-full bg-[#162825] text-xs font-bold text-[#9fc4b6]">
-                      3
-                    </span>
-                    <span className="font-semibold text-[#e6f4ee]">
-                      Resolved
-                    </span>
-                    <span className="ml-auto text-xs text-[#9fc4b6]">
-                      Ready for your feedback
-                    </span>
-                  </li>
+                  {trackingSteps.map((item) => (
+                    <li key={item.title} className="flex items-center gap-3">
+                      <span className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${item.color}`}>
+                        {item.mark}
+                      </span>
+                      <span className="font-semibold text-[#12201d]">{item.title}</span>
+                      <span className="ml-auto text-xs text-[#354a43]">{item.note}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>
           </div>
         </section>
 
-        <div className="my-12 h-px bg-[#2c4940]" />
+        <div className={divider} />
 
-       
-        <section id="features">
+        <section id="features" className="scroll-mt-20">
           <SectionTitle
             label="WHAT YOU CAN REPORT"
             title="Problems we help fix"
@@ -230,29 +175,18 @@ export default function Landing() {
           />
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {problems.map((problem) => (
-              <div
-                key={problem.title}
-                className="overflow-hidden rounded-xl border border-[#2c4940] bg-[#162825]"
-              >
-                <img
-                  src={problem.image}
-                  alt={problem.title}
-                  className="h-40 w-full object-cover"
-                />
+              <div key={problem.title} className={card}>
+                <img src={problem.image} alt={problem.title} className="h-40 w-full object-cover" />
                 <div className="px-5 py-5">
-                  <p className="text-lg font-bold text-[#e6f4ee]">
-                    {problem.title}
-                  </p>
-                  <p className="mt-2 text-[15px] text-[#9fc4b6]">
-                    {problem.text}
-                  </p>
+                  <p className="text-lg font-bold text-[#12201d]">{problem.title}</p>
+                  <p className="mt-2 text-[15px] text-[#354a43]">{problem.text}</p>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        <div className="my-12 h-px bg-[#2c4940]" />
+        <div className={divider} />
 
         <section>
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
@@ -262,25 +196,21 @@ export default function Landing() {
                 title="One place to manage every complaint"
                 text="Admins see all complaints, search and filter them, change the status, and remove old ones. Nothing gets lost in messages or on paper."
               />
-              <Link
-                to="/login"
-                className="mt-6 inline-block rounded-[10px] bg-[#6fc4af] px-5 py-3 font-semibold text-[#0f2e26]"
-              >
-                Log in
+              <Link to="/login" className={`mt-6 inline-block ${button}`}>
+                Admin log in
               </Link>
             </div>
             <img
               src={images.admin}
               alt="Hostel team managing complaints"
-              className="h-72 w-full rounded-[20px] border border-[#335447] object-cover sm:h-96"
+              className={`${picture} h-72 sm:h-96`}
             />
           </div>
         </section>
 
-        <div className="my-12 h-px bg-[#2c4940]" />
+        <div className={divider} />
 
-       
-        <section id="contact">
+        <section id="contact" className="scroll-mt-20">
           <SectionTitle
             label="CONTACT"
             title="Get in touch with the hostel team"
@@ -288,23 +218,28 @@ export default function Landing() {
           />
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {contactInfo.map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border border-[#2c4940] bg-[#162825] px-5 py-4"
-              >
-                <p className="text-xs font-bold tracking-[0.14em] text-[#6fc4af]">
+              <div key={item.label} className={`${card} px-5 py-4`}>
+                <p className="text-xs font-bold tracking-[0.14em] text-[#3f632e]">
                   {item.label.toUpperCase()}
                 </p>
-                <p className="mt-2 text-[15px] text-[#e6f4ee]">{item.value}</p>
+                <p className="mt-2 text-[15px] text-[#12201d]">{item.value}</p>
               </div>
             ))}
           </div>
-          <div className="mt-4 rounded-xl border border-[#493421] bg-[#2a2016] px-5 py-4">
-            <p className="text-sm font-bold text-[#f5b675]">Urgent problem?</p>
-            <p className="mt-1 text-sm text-[#e6cdb0]">
+          <div className="mt-4 rounded-xl border border-[#f2a883] bg-[#ffebdd] px-5 py-4">
+            <p className="text-sm font-bold text-[#9a4a12]">Urgent problem?</p>
+            <p className="mt-1 text-sm text-[#7a3d10]">
               For fire, electric shock or any danger, call the warden directly.
               Do not wait for a complaint to be answered.
             </p>
+            {wardenPhone && (
+              <a
+                href={`tel:${wardenPhone.replace(/\s/g, "")}`}
+                className="mt-2 inline-block font-bold text-[#9a4a12] underline"
+              >
+                Call the warden: {wardenPhone}
+              </a>
+            )}
           </div>
         </section>
       </Container>
