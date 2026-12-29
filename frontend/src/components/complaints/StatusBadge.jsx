@@ -1,7 +1,7 @@
 const styles = {
-  pending: "bg-[#214237] text-[#9fc4b6]",
-  in_progress: "bg-[#4a3418] text-[#f2a24b]",
-  resolved: "bg-[#1b4a36] text-[#4fc585]",
+  pending: "bg-[#ffebdd] text-[#9a4a12]",
+  in_progress: "bg-[#e1eeff] text-[#1d4f91]",
+  resolved: "bg-[#ddf3e4] text-[#1f6b3a]",
 };
 
 const labels = {
@@ -13,9 +13,7 @@ const labels = {
 export default function StatusBadge({ status }) {
   return (
     <span
-      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-        styles[status] || styles.pending
-      }`}
+      className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${styles[status] || styles.pending}`}
     >
       {labels[status] || status}
     </span>
