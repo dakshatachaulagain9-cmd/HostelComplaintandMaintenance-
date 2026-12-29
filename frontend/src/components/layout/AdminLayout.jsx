@@ -18,13 +18,13 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#101f1d] md:flex-row">
-      <aside className="flex flex-col gap-5 bg-[#70c4ae] px-4 py-5 md:w-52 md:shrink-0">
+    <div className="flex min-h-screen flex-col bg-[#fcf1d0] md:flex-row">
+      <aside className="flex flex-col gap-5 bg-[#a8c686] px-4 py-5 md:sticky md:top-0 md:h-screen md:w-52 md:shrink-0">
         <div className="flex items-center gap-3">
           <img src={logo} alt="Resolva logo" className="size-10 rounded-xl" />
-          <p className="text-xl font-bold text-[#0f2a25]">Resolva</p>
+          <p className="text-xl font-bold text-[#1f3318]">Resolva</p>
         </div>
-        <nav className="flex flex-col gap-1 rounded-2xl bg-[#0f2a251f] p-2">
+        <nav className="flex flex-col gap-1 rounded-2xl bg-[#1f33181f] p-2">
           {links.map((link) => (
             <NavLink
               key={link.to}
@@ -33,8 +33,8 @@ export default function AdminLayout() {
               className={({ isActive }) =>
                 `rounded-xl px-3 py-2 text-base ${
                   isActive
-                    ? "bg-[#0f2a25] font-semibold text-white"
-                    : "font-medium text-[#0f2a25]"
+                    ? "bg-[#1f3318] font-semibold text-[#fff8e7]"
+                    : "font-medium text-[#1f3318]"
                 }`
               }
             >
@@ -45,7 +45,7 @@ export default function AdminLayout() {
         <button
           type="button"
           onClick={handleLogout}
-          className="mt-auto px-3 py-2 text-left text-base font-medium text-[#0f2a25]"
+          className="mt-auto px-3 py-2 text-left text-base font-medium text-[#1f3318]"
         >
           Log out
         </button>
