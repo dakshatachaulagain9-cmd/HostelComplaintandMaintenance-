@@ -102,9 +102,18 @@ file:font-semibold file:text-white hover:file:bg-brand-700"
         />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button onClick={handleUpload} disabled={!file || busy}>
+        <Button
+          className="bg-brand-600! text-white! disabled:opacity-100!"
+          onClick={handleUpload}
+          disabled={!file || busy}
+        >
           {busy ? "Working..." : "Upload picture"}
         </Button>
+        {!file && (
+          <p className="self-center text-sm text-slate-600">
+            Choose a file first
+          </p>
+        )}
         {user.avatar_path && (
           <Button variant="outline" onClick={handleRemove} disabled={busy}>
             Remove picture
