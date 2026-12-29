@@ -109,19 +109,19 @@ const sections = [
 
 export default function TermsAndCondition() {
   return (
-    <div className="bg-[#0f1c1a]">
+    <div className="bg-[#fcf1d0]">
       <Container className="py-12 sm:py-16">
-        <header className="border-b border-[#2c4940] pb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-[#e6f4ee] sm:text-4xl">
+        <header className="border-b border-[#e8d9ac] pb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-[#12201d] sm:text-4xl">
             Terms and Conditions
           </h1>
-          <p className="mt-3 text-sm text-[#9fc4b6]">
+          <p className="mt-3 text-sm text-[#52665f]">
             Resolva Hostel Complaint and Maintenance System
           </p>
-          <p className="mt-1 text-sm text-[#9fc4b6]">
+          <p className="mt-1 text-sm text-[#52665f]">
             Effective from 25 December 2026
           </p>
-          <p className="mt-6 max-w-2xl text-[15px] leading-7 text-[#9fc4b6]">
+          <p className="mt-6 max-w-2xl text-[15px] leading-7 text-[#354a43]">
             Please read these terms before you create an account. They explain
             how Resolva may be used, what we keep about you, and what we expect
             from residents and staff.
@@ -130,13 +130,13 @@ export default function TermsAndCondition() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-16">
           <nav aria-label="Contents" className="h-fit lg:sticky lg:top-24">
-            <p className="text-sm font-semibold text-[#e6f4ee]">Contents</p>
-            <ol className="mt-3 flex flex-col gap-2 border-l border-[#2c4940] pl-4 text-sm">
+            <p className="text-sm font-semibold text-[#12201d]">Contents</p>
+            <ol className="mt-3 flex flex-col gap-2 border-l-2 border-[#a8c686] pl-4 text-sm">
               {sections.map((section, index) => (
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="text-[#9fc4b6] hover:text-[#e6f4ee]"
+                    className="text-[#52665f] hover:text-[#3f632e] hover:underline"
                   >
                     {index + 1}. {section.title}
                   </a>
@@ -145,23 +145,23 @@ export default function TermsAndCondition() {
             </ol>
           </nav>
 
-          <div className="max-w-3xl">
+          <div className="max-w-3xl rounded-2xl border border-[#e8d9ac] bg-[#fff9e8] p-6 sm:p-8">
             {sections.map((section, sectionIndex) => (
               <section
                 key={section.id}
                 id={section.id}
-                className="scroll-mt-24 border-t border-[#2c4940] py-8 first:border-t-0 first:pt-0"
+                className="scroll-mt-24 border-t border-[#e8d9ac] py-8 first:border-t-0 first:pt-0"
               >
-                <h2 className="text-lg font-bold text-[#e6f4ee]">
+                <h2 className="text-lg font-bold text-[#12201d]">
                   {sectionIndex + 1}. {section.title}
                 </h2>
                 <ol className="mt-4 flex flex-col gap-3">
                   {section.clauses.map((clause, clauseIndex) => (
                     <li key={clause} className="flex gap-4">
-                      <span className="w-10 shrink-0 text-[15px] leading-7 text-[#6fc4af]">
+                      <span className="w-10 shrink-0 text-[15px] leading-7 text-[#3f632e]">
                         {sectionIndex + 1}.{clauseIndex + 1}
                       </span>
-                      <p className="text-[15px] leading-7 text-[#9fc4b6]">
+                      <p className="text-[15px] leading-7 text-[#354a43]">
                         {clause}
                       </p>
                     </li>
