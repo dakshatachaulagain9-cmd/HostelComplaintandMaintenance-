@@ -36,95 +36,100 @@ export default function AdminHostellers() {
   const term = search.trim().toLowerCase();
   const shown = hostellers.filter(
     (hosteller) =>
-      hosteller.name.toLowerCase().includes(term) ||
-      hosteller.email.toLowerCase().includes(term),
+      hosteller.role !== "admin" &&
+      (hosteller.name.toLowerCase().includes(term) ||
+        hosteller.email.toLowerCase().includes(term)),
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 rounded-[28px] border border-[#e8d9ac] bg-[#fff9e8] p-6 sm:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#eef6f3]">Hostellers</h1>
-          <p className="mt-1 text-sm text-[#9cc9bb]">{shown.length} shown</p>
+          <h1 className="text-3xl font-bold text-[#12201d]">Hostellers</h1>
+          <p className="mt-1 text-sm text-[#354a43]">{shown.length} shown</p>
         </div>
-        <input
-          type="search"
-          placeholder="Search by name or email"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-[#244039] bg-[#0d1a18] px-4 py-3 text-sm text-[#eef6f3] placeholder:text-[#6f8f85] focus:border-[#70c4ae] focus:outline-none sm:w-72"
-        />
+        <label className="flex flex-col gap-2 text-sm font-semibold text-[#12201d] sm:w-72">
+          Search
+          <input
+            type="search"
+            placeholder="Search by name or email"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-[#8f8258] bg-[#ffffff] px-4 py-3 text-sm font-normal text-[#12201d] placeholder:text-[#647a73] focus:border-[#4f7a3a] focus:outline-none focus:ring-2 focus:ring-[#4f7a3a]"
+          />
+        </label>
       </div>
 
       {notice && (
-        <p className="rounded-xl bg-[#1a3a31] px-4 py-3 text-sm text-[#2fa876]">
+        <p className="rounded-xl bg-[#ddf3e4] px-4 py-3 text-sm text-[#1f6b3a]">
           {notice}
         </p>
       )}
       {error && (
-        <p className="rounded-xl bg-[#3a2a2a] px-4 py-3 text-sm text-[#f2a883]">
+        <p className="rounded-xl bg-[#fde8e4] px-4 py-3 text-sm text-[#b42318]">
           {error}
         </p>
       )}
 
-      {loading && <p className="text-[#9cc9bb]">Loading hostellers...</p>}
+      {loading && <p className="text-[#354a43]">Loading hostellers...</p>}
       {!loading && shown.length === 0 && (
-        <p className="text-[#9cc9bb]">No hostellers found.</p>
+        <p className="text-[#354a43]">No hostellers found.</p>
       )}
 
       <div className="flex flex-col gap-3">
         {shown.map((hosteller) => (
           <div
             key={hosteller.hosteller_id}
-            className="flex flex-col gap-3 rounded-xl border border-[#244039] bg-[#182b28] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-xl border border-[#e8d9ac] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex min-w-0 items-center gap-3">
               <Avatar user={hosteller} size="sm" />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#eef6f3]">
+                <p className="truncate text-sm font-semibold capitalize text-[#12201d]">
                   {hosteller.name}
                 </p>
-                <p className="truncate text-xs text-[#9cc9bb]">
+                <p className="truncate text-xs text-[#354a43]">
                   {hosteller.email}
                 </p>
+                {hosteller.block && (
+                  <p className="text-xs text-[#354a43]">
+                    Block {hosteller.block}
+                    {hosteller.room_number && `, Room ${hosteller.room_number}`}
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-[#223a35] px-3 py-1 text-xs font-semibold capitalize text-[#bfd8d0]">
-                {hosteller.role}
-              </span>
-              {hosteller.block && (
-                <span className="text-xs text-[#9cc9bb]">
-                  Block {hosteller.block}
-                </span>
-              )}
-              {hosteller.role !== "admin" &&
-                (confirmingId === hosteller.hosteller_id ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(hosteller)}
-                      className="rounded-lg bg-[#e04b4b] px-3 py-2 text-xs font-bold text-white"
-                    >
-                      Yes, delete
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmingId(null)}
-                      className="rounded-lg border border-[#244039] px-3 py-2 text-xs font-semibold text-[#eef6f3]"
-                    >
-                      Cancel
-                    </button>
-                  </>
-                ) : (
+              {confirmingId === hosteller.hosteller_id ? (
+                <>
+                  <p className="text-xs text-[#b42318]">
+                    Delete {hosteller.name} ({hosteller.email})? Their complaints
+                    and photos will be deleted too.
+                  </p>
                   <button
                     type="button"
-                    onClick={() => setConfirmingId(hosteller.hosteller_id)}
-                    className="rounded-lg border border-[#244039] px-3 py-2 text-xs font-semibold text-[#f2a883]"
+                    onClick={() => handleDelete(hosteller)}
+                    className="rounded-lg bg-[#b42318] px-3 py-2 text-xs font-bold text-white"
                   >
-                    Delete
+                    Yes, delete
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingId(null)}
+                    className="rounded-lg border border-[#8f8258] px-3 py-2 text-xs font-semibold text-[#12201d]"
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingId(hosteller.hosteller_id)}
+                  className="rounded-lg border border-[#b42318] px-3 py-2 text-xs font-semibold text-[#b42318] hover:bg-[#fde8e4]"
+                >
+                  Delete
+                </button>
+              )}
             </div>
           </div>
         ))}
