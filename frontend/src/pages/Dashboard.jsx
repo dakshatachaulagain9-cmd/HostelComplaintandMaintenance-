@@ -5,6 +5,14 @@ import StatusBadge from "../components/complaints/StatusBadge";
 import { useAuth } from "../hooks/useAuth";
 import { getComplaints } from "../api/complaint";
 
+function formatDate(value) {
+  return new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [complaints, setComplaints] = useState([]);
@@ -21,6 +29,7 @@ export default function Dashboard() {
 
   if (user.role === "admin") return <Navigate to="/admin" replace />;
 
+  const name = user.name.charAt(0).toUpperCase() + user.name.slice(1);
   const resolved = complaints.filter((c) => c.status === "resolved").length;
   const known = !loading && !error;
   const stats = [
@@ -33,66 +42,63 @@ export default function Dashboard() {
     .slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-[#0f1c1a]">
-      <Container className="py-8 sm:py-10">
-        <h1 className="text-2xl font-bold text-[#e6f4ee]">
-          Welcome back, {user.name}
-        </h1>
-        <p className="mt-1 text-sm text-[#9fc4b6]">
-          Role: {user.role} · Account created{" "}
-          {new Date(user.created_at).toLocaleString()}
-        </p>
+    <Container className="py-8 sm:py-12">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+            Welcome back, {name}
+          </h1>
+          <p className="mt-1 text-slate-700">Here are your hostel complaints.</p>
+        </div>
+        <Link
+          to="/complaints"
+          className="rounded-lg bg-[#4f7a3a] px-5 py-3 text-center font-semibold text-white hover:bg-[#3f632e]"
+        >
+          New complaint
+        </Link>
+      </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {stats.map((stat) => (
+      <div className="mt-6 grid grid-cols-3 gap-3">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-3"
+          >
+            <p className="text-2xl font-bold text-slate-900">{stat.value}</p>
+            <p className="text-sm text-slate-700">{stat.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-slate-900">Recent complaints</h2>
+          <Link to="/complaints" className="font-semibold text-[#3f632e] underline">
+            View all
+          </Link>
+        </div>
+        <div className="mt-4 flex flex-col gap-3">
+          {loading && <p className="text-slate-700">Loading complaints...</p>}
+          {error && <p className="text-red-700">{error}</p>}
+          {known && recent.length === 0 && (
+            <p className="text-slate-700">You have not reported anything yet.</p>
+          )}
+          {recent.map((complaint) => (
             <div
-              key={stat.label}
-              className="overflow-hidden rounded-xl border border-[#26433b] bg-[#162825]"
+              key={complaint.complaint_id}
+              className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3"
             >
-              <div className="h-[3px] bg-[#f2a883]" />
-              <div className="px-4 pb-4 pt-3">
-                <p className="text-3xl font-bold text-[#e6f4ee]">
-                  {stat.value}
+              <div>
+                <p className="font-medium text-slate-900">{complaint.title}</p>
+                <p className="mt-1 text-sm text-slate-700">
+                  {complaint.category}, reported {formatDate(complaint.created_at)}
                 </p>
-                <p className="mt-1 text-sm text-[#9fc4b6]">{stat.label}</p>
               </div>
+              <StatusBadge status={complaint.status} />
             </div>
           ))}
         </div>
-
-        <div className="mt-6 rounded-[17px] border border-[#26433b] bg-[#162825] p-5">
-          <h2 className="text-xl font-bold text-[#e6f4ee]">My complaints</h2>
-          <div className="mt-4 flex flex-col gap-3">
-            {loading && <p className="text-[#9fc4b6]">Loading complaints...</p>}
-            {error && <p className="text-[#f2a883]">{error}</p>}
-            {known && recent.length === 0 && (
-              <p className="text-[#9fc4b6]">You have not reported anything yet.</p>
-            )}
-            {recent.map((complaint) => (
-              <div
-                key={complaint.complaint_id}
-                className="flex items-center justify-between rounded-[10px] border border-[#26433b] bg-[#101e1c] px-4 py-3"
-              >
-                <div>
-                  <p className="font-medium text-[#e6f4ee]">
-                    {complaint.title}
-                  </p>
-                  <p className="mt-1 text-[13px] text-[#9fc4b6]">
-                    {complaint.category}
-                  </p>
-                </div>
-                <StatusBadge status={complaint.status} />
-              </div>
-            ))}
-          </div>
-          <Link
-            to="/complaints"
-            className="mt-5 inline-block rounded-[9px] bg-[#6fc4af] px-5 py-3 text-sm font-medium text-[#0f2e26]"
-          >
-            Report a new problem
-          </Link>
-        </div>
-      </Container>
-    </div>
+      </div>
+    </Container>
   );
 }
