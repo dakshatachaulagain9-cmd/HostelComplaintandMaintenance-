@@ -89,6 +89,7 @@ export default function Login() {
           <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-base text-[#354a43]">
             <li>Report a problem in one minute</li>
             <li>Track every repair step</li>
+            <li>Rate the fix when it is done</li>
           </ul>
         </div>
 
