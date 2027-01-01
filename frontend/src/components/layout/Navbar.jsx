@@ -16,8 +16,8 @@ const pillBase = "flex items-center gap-2 rounded-xl px-4 py-2 text-sm";
 function pillClass({ isActive }) {
   return `${pillBase} ${
     isActive
-      ? "bg-[#0f2a25] font-semibold text-white"
-      : "font-medium text-[#0f2a25]"
+      ? "bg-[#1f3318] font-semibold text-[#fff8e7]"
+      : "font-medium text-[#1f3318]"
   }`;
 }
 
@@ -25,6 +25,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const home = user?.role === "admin" ? "/admin" : "/dashboard";
 
   function closeMenu() {
     setOpen(false);
@@ -38,7 +39,7 @@ export default function Navbar() {
 
   const accountLinks = user && (
     <>
-      <NavLink to="/dashboard" end className={pillClass} onClick={closeMenu}>
+      <NavLink to={home} end className={pillClass} onClick={closeMenu}>
         Dashboard
       </NavLink>
       <NavLink to="/complaints" className={pillClass} onClick={closeMenu}>
@@ -48,10 +49,19 @@ export default function Navbar() {
         <Avatar user={user} size="sm" />
         Profile
       </NavLink>
+      {user.role !== "admin" && (
+        <a
+          href="/#contact"
+          onClick={closeMenu}
+          className={`${pillBase} font-medium text-[#1f3318]`}
+        >
+          Contact
+        </a>
+      )}
       <button
         type="button"
         onClick={handleLogout}
-        className={`${pillBase} font-medium text-[#0f2a25]`}
+        className={`${pillBase} font-medium text-[#1f3318]`}
       >
         Log out
       </button>
@@ -70,11 +80,11 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-20 bg-[#70c4ae]">
+    <header className="sticky top-0 z-20 bg-[#a8c686]">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link
-          to={user ? "/dashboard" : "/"}
-          className="flex items-center gap-3 text-xl font-bold text-[#0f2a25]"
+          to={user ? home : "/"}
+          className="flex items-center gap-3 text-xl font-bold text-[#1f3318]"
         >
           <img src={logo} alt="Resolva logo" className="size-10 rounded-xl" />
           Resolva
@@ -86,7 +96,7 @@ export default function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-[#0f2a25] hover:underline"
+                className="text-sm font-medium text-[#1f3318] hover:underline"
               >
                 {link.label}
               </a>
@@ -94,13 +104,13 @@ export default function Navbar() {
           </nav>
         )}
 
-        <div className="hidden items-center gap-1 rounded-2xl bg-[#0f2a251f] p-1 md:flex">
+        <div className="hidden items-center gap-1 rounded-2xl bg-[#1f33181f] p-1 md:flex">
           {user ? accountLinks : guestLinks}
         </div>
 
         <button
           type="button"
-          className="min-h-11 rounded-xl px-4 font-semibold text-[#0f2a25] md:hidden"
+          className="min-h-11 rounded-xl px-4 font-semibold text-[#1f3318] md:hidden"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
         >
@@ -109,7 +119,7 @@ export default function Navbar() {
       </Container>
 
       {open && (
-        <div className="border-t border-[#0f2a2533] md:hidden">
+        <div className="border-t border-[#1f331833] md:hidden">
           <Container className="flex flex-col gap-1 py-3">
             {!user &&
               publicLinks.map((link) => (
@@ -117,7 +127,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={closeMenu}
-                  className="rounded-xl px-4 py-3 text-sm font-medium text-[#0f2a25]"
+                  className="rounded-xl px-4 py-3 text-sm font-medium text-[#1f3318]"
                 >
                   {link.label}
                 </a>

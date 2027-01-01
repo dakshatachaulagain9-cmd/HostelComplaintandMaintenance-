@@ -1,4 +1,3 @@
-
 import pool from "../config/db.js";
 
 export async function createComplaintsTable() {
@@ -15,6 +14,9 @@ export async function createComplaintsTable() {
   `);
   await pool.query(
     "ALTER TABLE complaint ADD COLUMN IF NOT EXISTS photo_path VARCHAR(255)",
+  );
+  await pool.query(
+    "ALTER TABLE complaint ADD COLUMN IF NOT EXISTS priority VARCHAR(10) NOT NULL DEFAULT 'medium'",
   );
   await pool.query(`
     CREATE UNIQUE INDEX IF NOT EXISTS complaint_hosteller_title_unique
@@ -68,9 +70,12 @@ export async function findAll({ status, search, hostellerId } = {}) {
   }
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const result = await pool.query(
-    `SELECT complaint.*, hosteller.name AS hosteller_name
+    `SELECT complaint.*, hosteller.name AS hosteller_name,
+            hosteller.block, hosteller.room_number,
+            feedback.rating, feedback.comment AS feedback_comment
      FROM complaint
      JOIN hosteller ON hosteller.hosteller_id = complaint.hosteller_id
+     LEFT JOIN feedback ON feedback.complaint_id = complaint.complaint_id
      ${where} ORDER BY complaint.complaint_id`,
     values,
   );
@@ -113,6 +118,14 @@ export async function remove(id) {
   const result = await pool.query(
     "DELETE FROM complaint WHERE complaint_id = $1 RETURNING *",
     [id],
+  );
+  return result.rows[0];
+}
+
+export async function updatePriority(id, priority) {
+  const result = await pool.query(
+    "UPDATE complaint SET priority = $1 WHERE complaint_id = $2 RETURNING *",
+    [priority, id],
   );
   return result.rows[0];
 }

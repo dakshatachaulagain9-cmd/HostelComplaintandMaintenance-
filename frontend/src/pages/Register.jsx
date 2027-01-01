@@ -6,18 +6,52 @@ import { validateRegister } from "../utils/validators";
 const blocks = ["A", "B", "C"];
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-[#244039] bg-[#0d1a18] px-4 py-3 text-sm text-[#eef6f3] placeholder:text-[#6f8f85] focus:border-[#70c4ae] focus:outline-none";
+  "mt-2 w-full rounded-lg border border-[#8f8258] bg-[#ffffff] px-4 py-3 text-sm text-[#12201d] placeholder:text-[#647a73] focus:border-[#4f7a3a] focus:outline-none focus:ring-2 focus:ring-[#4f7a3a]";
 
-function Field({ id, label, error, children, ...props }) {
+function Field({ id, label, error, children, type, ...props }) {
+  const [show, setShow] = useState(false);
+  const isPassword = type === "password";
+
   return (
     <div>
-      <label htmlFor={id} className="text-xs font-semibold text-[#eef6f3]">
+      <label htmlFor={id} className="text-sm font-semibold text-[#12201d]">
         {label}
       </label>
       {children || (
-        <input id={id} name={id} {...props} className={inputClass} />
+        <div className="relative">
+          <input
+            id={id}
+            name={id}
+            type={isPassword && show ? "text" : type}
+            {...props}
+            className={`${inputClass} ${isPassword ? "pr-12" : ""}`}
+          />
+          {isPassword && (
+            <button
+              type="button"
+              onClick={() => setShow(!show)}
+              aria-label={show ? "Hide password" : "Show password"}
+              className="absolute bottom-0 right-0 top-2 px-4 text-[#3f632e]"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+                {show && <path d="M4 4l16 16" />}
+              </svg>
+            </button>
+          )}
+        </div>
       )}
-      {error && <p className="mt-1 text-xs text-[#f2a883]">{error}</p>}
+      {error && <p className="mt-1 text-sm text-[#b42318]">{error}</p>}
     </div>
   );
 }
@@ -75,16 +109,16 @@ export default function Register() {
   }
 
   return (
-    <div className="bg-[#101f1d] px-4 py-10 sm:py-14 lg:py-20">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#244039] bg-[#162825] px-6 py-8 sm:px-8">
-        <h1 className="text-lg font-bold text-[#eef6f3]">Create your account</h1>
+    <div className="px-4 py-10 sm:py-14 lg:py-20">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#e8d9ac] bg-[#fff9e8] px-6 py-8 sm:px-8">
+        <h1 className="text-xl font-bold text-[#12201d]">Create your account</h1>
         <form
           onSubmit={handleSubmit}
           noValidate
           className="mt-5 flex flex-col gap-4"
         >
           {serverError && (
-            <p className="rounded-xl bg-[#3a2a2a] px-4 py-3 text-sm text-[#f2a883]">
+            <p className="rounded-lg bg-[#fde8e4] px-4 py-3 text-sm text-[#b42318]">
               {serverError}
             </p>
           )}
@@ -154,13 +188,13 @@ export default function Register() {
             />
           </div>
           <div>
-            <label className="flex items-start gap-3 text-sm text-[#9cc9bb]">
+            <label className="flex items-start gap-3 text-sm text-[#354a43]">
               <input
                 id="terms"
                 type="checkbox"
                 checked={acceptedTerms}
                 onChange={(e) => setAcceptedTerms(e.target.checked)}
-                className="mt-1 size-4 shrink-0 accent-[#70c4ae]"
+                className="mt-0.5 size-5 shrink-0 accent-[#4f7a3a]"
               />
               <span>
                 I have read and agree to the{" "}
@@ -168,7 +202,7 @@ export default function Register() {
                   to="/terms"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-[#70c4ae] underline"
+                  className="font-semibold text-[#3f632e] underline"
                 >
                   Terms and Conditions
                 </Link>
@@ -176,20 +210,20 @@ export default function Register() {
               </span>
             </label>
             {errors.terms && (
-              <p className="mt-1 text-xs text-[#f2a883]">{errors.terms}</p>
+              <p className="mt-1 text-sm text-[#b42318]">{errors.terms}</p>
             )}
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 w-full rounded-xl bg-[#70c4ae] px-4 py-3 text-sm font-bold text-[#0f2a25] disabled:opacity-60"
+            className="mt-2 w-full rounded-lg bg-[#4f7a3a] px-4 py-3 text-sm font-bold text-white hover:bg-[#3f632e] disabled:opacity-60"
           >
             {submitting ? "Creating account..." : "Create account"}
           </button>
         </form>
-        <p className="mt-4 text-xs text-[#9cc9bb]">
+        <p className="mt-4 text-sm text-[#52665f]">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-[#70c4ae] underline">
+          <Link to="/login" className="font-semibold text-[#3f632e] underline">
             Log in
           </Link>
         </p>

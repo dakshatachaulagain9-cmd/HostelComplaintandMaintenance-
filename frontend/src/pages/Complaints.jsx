@@ -13,6 +13,14 @@ import {
   getComplaints,
   updateComplaint,
 } from "../api/complaint";
+
+const filters = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "Pending" },
+  { value: "in_progress", label: "In progress" },
+  { value: "resolved", label: "Resolved" },
+];
+
 export default function Complaints() {
   const { isAdmin } = useAuth();
   const [complaints, setComplaints] = useState([]);
@@ -20,8 +28,10 @@ export default function Complaints() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
   const [editing, setEditing] = useState(null);
   const debouncedSearch = useDebounce(search);
+
   useEffect(() => {
     let ignore = false;
     getComplaints(debouncedSearch.trim())
@@ -40,16 +50,20 @@ export default function Complaints() {
       ignore = true;
     };
   }, [debouncedSearch]);
+
   function openForm(complaint = {}) {
     setNotice("");
     setEditing(complaint);
   }
+
   async function handleCreate(data) {
     const created = await createComplaint(data);
     setComplaints([...complaints, created]);
+    setStatus("all");
     setEditing(null);
     setNotice("Complaint submitted");
   }
+
   async function handleUpdate(data) {
     const updated = await updateComplaint(editing.complaint_id, data);
     setComplaints(
@@ -60,6 +74,7 @@ export default function Complaints() {
     setEditing(null);
     setNotice("Complaint updated");
   }
+
   async function handleDelete(complaint) {
     setNotice("");
     try {
@@ -72,18 +87,20 @@ export default function Complaints() {
       setError(err.message);
     }
   }
+
   const isEditingExisting = editing && editing.complaint_id;
+  const shown = complaints.filter((c) => status === "all" || c.status === status);
+
   return (
     <Container className="py-8 sm:py-12">
-      <div
-        className="flex flex-col gap-4 sm:flex-row sm:items-end
-sm:justify-between"
-      >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-            Complaints
+            {isAdmin ? "Complaints" : "My Complaints"}
           </h1>
-          <p className="mt-1 text-slate-600">{complaints.length} shown</p>
+          <p className="mt-1 text-slate-600">
+            {shown.length} {shown.length === 1 ? "complaint" : "complaints"}
+          </p>
         </div>
         {!isAdmin && (
           <Button className="w-full sm:w-auto" onClick={() => openForm()}>
@@ -91,6 +108,7 @@ sm:justify-between"
           </Button>
         )}
       </div>
+
       <div className="mt-6 flex flex-col gap-4">
         <Alert type="success">{notice}</Alert>
         <Alert>{error}</Alert>
@@ -112,14 +130,27 @@ sm:justify-between"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        <div className="flex flex-wrap gap-2">
+          {filters.map((item) => (
+            <Button
+              key={item.value}
+              variant={status === item.value ? "primary" : "outline"}
+              aria-pressed={status === item.value}
+              onClick={() => setStatus(item.value)}
+            >
+              {item.label}
+            </Button>
+          ))}
+        </div>
       </div>
+
       <div className="mt-6">
         {loading && <p className="text-slate-600">Loading complaints...</p>}
-        {!loading && complaints.length === 0 && (
+        {!loading && shown.length === 0 && (
           <p className="text-slate-600">No complaints found.</p>
         )}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {complaints.map((complaint) => (
+          {shown.map((complaint) => (
             <ComplaintCard
               key={complaint.complaint_id}
               complaint={complaint}

@@ -10,6 +10,10 @@ import { useAuth } from "../hooks/useAuth.js";
 
 const BLOCKS = ["A", "B", "C"];
 
+function capitalise(text = "") {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function formFrom(user) {
   return {
     name: user.name ?? "",
@@ -27,6 +31,25 @@ export default function Profile() {
   const [serverError, setServerError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const missingRoom = !isAdmin && (!user.block || !user.room_number);
+
+  const details = [
+    ["Name", capitalise(user.name)],
+    ["Email", user.email],
+    ["Phone", user.phone || "Not added"],
+    ["Block", user.block ? `Block ${user.block}` : "Not added"],
+    ["Room number", user.room_number || "Not added"],
+    ["Role", capitalise(user.role)],
+    [
+      "Member since",
+      new Date(user.created_at).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+    ],
+  ];
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -64,7 +87,7 @@ export default function Profile() {
       const data = await api("/profile", {
         method: "PUT",
         body: {
-          name: form.name.trim(),
+          name: capitalise(form.name.trim()),
           phone: form.phone.trim(),
           block: form.block,
           room_number: form.room_number.trim(),
@@ -93,12 +116,17 @@ export default function Profile() {
       <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
         Your profile
       </h1>
+      {missingRoom && (
+        <p className="mt-4 rounded-xl border border-amber-300 bg-amber-100 px-4 py-3 text-sm text-amber-900">
+          Add your block and room number, so staff know where to go.
+        </p>
+      )}
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="text-lg font-semibold text-slate-900">
             Profile picture
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-700">
             JPG, PNG or WebP, up to 2 MB.
           </p>
           <div className="mt-4">
@@ -160,7 +188,7 @@ export default function Profile() {
                     name="block"
                     value={form.block}
                     onChange={handleChange}
-                    className="mt-2 w-full rounded-xl border border-[#2c4940] bg-transparent px-4 py-3 text-slate-900"
+                    className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900"
                   >
                     <option value="">Choose your block</option>
                     {BLOCKS.map((block) => (
@@ -170,9 +198,7 @@ export default function Profile() {
                     ))}
                   </select>
                   {errors.block && (
-                    <p className="mt-1 text-sm text-[#f2a883]">
-                      {errors.block}
-                    </p>
+                    <p className="mt-1 text-sm text-red-700">{errors.block}</p>
                   )}
                 </div>
                 <Input
@@ -185,7 +211,7 @@ export default function Profile() {
                   error={errors.room_number}
                 />
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-700">
                 Your email is your login, so it cannot be changed here.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
@@ -199,26 +225,12 @@ export default function Profile() {
             </form>
           ) : (
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              <dt className="text-slate-500">Name</dt>
-              <dd className="text-slate-900">{user.name}</dd>
-              <dt className="text-slate-500">Email</dt>
-              <dd className="break-all text-slate-900">{user.email}</dd>
-              <dt className="text-slate-500">Phone</dt>
-              <dd className="text-slate-900">{user.phone || "Not added"}</dd>
-              <dt className="text-slate-500">Block</dt>
-              <dd className="text-slate-900">
-                {user.block ? `Block ${user.block}` : "Not added"}
-              </dd>
-              <dt className="text-slate-500">Room number</dt>
-              <dd className="text-slate-900">
-                {user.room_number || "Not added"}
-              </dd>
-              <dt className="text-slate-500">Role</dt>
-              <dd className="text-slate-900">{user.role}</dd>
-              <dt className="text-slate-500">Member since</dt>
-              <dd className="text-slate-900">
-                {new Date(user.created_at).toLocaleDateString()}
-              </dd>
+              {details.map(([label, value]) => (
+                <div key={label} className="contents">
+                  <dt className="text-slate-700">{label}</dt>
+                  <dd className="break-all text-slate-900">{value}</dd>
+                </div>
+              ))}
             </dl>
           )}
         </Card>
