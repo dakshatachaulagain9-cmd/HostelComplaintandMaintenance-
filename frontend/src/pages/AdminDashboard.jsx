@@ -46,11 +46,19 @@ export default function AdminDashboard() {
   const count = (status) =>
     complaints.filter((item) => item.status === status).length;
 
+  const ratings = complaints
+    .map((item) => Number(item.rating))
+    .filter(Boolean);
+  const averageRating = ratings.length
+    ? `${(ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1)} / 5`
+    : "-";
+
   const stats = [
     { value: complaints.length, label: "Total complaints" },
     { value: count("pending"), label: "Pending" },
     { value: count("in_progress"), label: "In progress" },
     { value: count("resolved"), label: "Resolved" },
+    { value: averageRating, label: "Average rating" },
   ];
 
   const categories = Object.entries(
@@ -76,7 +84,7 @@ export default function AdminDashboard() {
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold text-[#12201d]">Admin dashboard</h1>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((stat) => (
           <div
             key={stat.label}
