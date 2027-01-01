@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
+import PriorityBadge from "./PriorityBadge";
+import RatingForm from "./RatingForm";
 import { complaintPhotoUrl } from "../../utils/urls";
 export default function ComplaintCard({ complaint, onEdit, onDelete }) {
   const [confirming, setConfirming] = useState(false);
@@ -19,6 +21,21 @@ export default function ComplaintCard({ complaint, onEdit, onDelete }) {
       <p className="mt-2 text-sm font-medium capitalize text-slate-700">
         Status: {complaint.status.replace("_", " ")}
       </p>
+      <div className="mt-2">
+        <PriorityBadge priority={complaint.priority} />
+      </div>
+      <p className="mt-2 text-sm text-slate-600">
+        Reported {new Date(complaint.created_at).toLocaleDateString("en-GB")}
+      </p>
+      {complaint.rating && (
+        <p className="mt-2 text-sm text-slate-700">
+          Your rating: {"★".repeat(complaint.rating)}
+          {"☆".repeat(5 - complaint.rating)}
+        </p>
+      )}
+      {complaint.status === "resolved" && !complaint.rating && (
+        <RatingForm complaintId={complaint.complaint_id} />
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
         {confirming ? (
           <>
